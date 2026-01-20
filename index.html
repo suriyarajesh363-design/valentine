@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Srimathi 💙</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+    height:100vh;
+    overflow:hidden;
+    font-family:'Segoe UI',sans-serif;
+    cursor:pointer;
+}
+
+/* BACKGROUND IMAGE - ORU BANNER STYLE */
+.bg{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                url("YOUR_BANNER_IMAGE_URL_HERE") center/cover no-repeat;
+    z-index:-2;
+    transition:opacity 1s ease;
+}
+.bg.fade-out{
+    opacity:0;
+}
+
+/* CENTER TEXT */
+.center{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+    color:white;
+    pointer-events:none;
+    z-index:10;
+    width:90%;
+    max-width:600px;
+}
+.name{
+    font-size:3.5rem;
+    text-shadow:0 0 30px #4da6ff, 0 0 60px #4da6ff;
+    animation:fade 2s ease;
+    margin-bottom:1.5rem;
+}
+.line{
+    font-size:1.5rem;
+    color:#e6f4ff;
+    animation:fade 3s ease;
+    margin-top:1rem;
+    line-height:1.6;
+}
+
+/* DIALOGUE BOX - TAP POINT LA SHOW */
+.dialogue-box{
+    position:absolute;
+    background:rgba(255,255,255,0.95);
+    color:#333;
+    padding:15px 25px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    max-width:280px;
+    text-align:center;
+    font-size:1.1rem;
+    z-index:100;
+    animation:dialogueAppear 0.5s ease forwards;
+    pointer-events:none;
+    backdrop-filter:blur(5px);
+    border:2px solid #4da6ff;
+}
+@keyframes dialogueAppear{
+    0%{transform:translate(-50%,-20px) scale(0.8);opacity:0}
+    100%{transform:translate(-50%,0) scale(1);opacity:1}
+}
+
+/* FLOAT ELEMENTS */
+.float-element{
+    position:absolute;
+    font-size:2.2rem;
+    animation:float 6s linear forwards;
+    pointer-events:none;
+}
+@keyframes float{
+    from{transform:translateY(100vh) rotate(0deg);opacity:1}
+    to{transform:translateY(-100px) rotate(360deg);opacity:0}
+}
+
+/* TAP BURST EFFECT */
+.burst{
+    position:absolute;
+    font-size:2rem;
+    animation:burst 1.5s ease-out forwards;
+    pointer-events:none;
+}
+@keyframes burst{
+    0%{transform:scale(0.5);opacity:0}
+    50%{transform:scale(1.3);opacity:1}
+    100%{transform:scale(1.8);opacity:0}
+}
+
+/* SPECIAL HEART EFFECT */
+.heart-special{
+    position:absolute;
+    font-size:2.5rem;
+    animation:heartBeat 1s ease infinite;
+    pointer-events:none;
+}
+@keyframes heartBeat{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.3)}
+}
+
+/* TAP COUNTER */
+.tap-counter{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:rgba(77,166,255,0.8);
+    color:white;
+    padding:10px 20px;
+    border-radius:25px;
+    font-size:1rem;
+    font-weight:bold;
+    z-index:100;
+    display:none;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* MUSIC INDICATOR */
+.music-indicator{
+    position:fixed;
+    top:20px;
+    left:20px;
+    background:rgba(255,255,255,0.9);
+    color:#4da6ff;
+    padding:10px 20px;
+    border-radius:25px;
+    font-size:1rem;
+    font-weight:bold;
+    z-index:100;
+    display:none;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+    animation:pulse 2s infinite;
+}
+@keyframes pulse{
+    0%,100%{opacity:1}
+    50%{opacity:0.7}
+}
+
+/* INSTRUCTIONS */
+.instructions{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    color:white;
+    text-align:center;
+    font-size:0.9rem;
+    opacity:0.8;
+    z-index:50;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg" id="background"></div>
+
+<div class="tap-counter" id="tapCounter">💙 Taps: 0</div>
+<div class="music-indicator" id="musicIndicator">🎵 Playing...</div>
+
+<div class="center">
+    <div class="name">SRIMATHI 💙</div>
+    <div class="line" id="mainLine">Nee thinam siricha pothum…<br>En ulagame azhaga maarum</div>
+</div>
+
+<div class="instructions">
+    Tap anywhere to see messages and effects 💙
+</div>
+
+<!-- AUDIO ELEMENTS -->
+<audio id="backgroundMusic" loop preload="auto">
+    <source src="YOUR_SONG.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+</audio>
+
+<audio id="tapSound" preload="auto">
+    <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// NEE SONGS - ROMANTIC SONGS LIST (Replace with your actual songs)
+const songs = [
+    "Songs/Unnai_Kaanatha.mp3",
+    "Songs/Nee_Yaro.mp3", 
+    "Songs/Kadhal_Vaithu.mp3",
+    "Songs/Anbe_Anbe.mp3",
+    "Songs/Ennai_Thalata.mp3"
+];
+
+// DIALOGUES - TAP POINT LA SHOW AAGUM
+const dialogues = [
+    "💙 Nee thinam siricha pothum...",
+    "✨ En ulagame azhaga maarum",
+    "😊 Un smile pothum",
+    "🌟 Nee irundha ellame sari",
+    "💖 Un sirippu = en strength",
+    "🌸 Nee en kangalil oru megam",
+    "🌙 Un smile-la en ulagam vilangum",
+    "💫 Nee illamal enna?",
+    "🌺 Forever... naan unnodave",
+    "⭐ Unnai vida enakku piditha vere yaarum illai",
+    "💝 Nee than en vazhkaiyin oli",
+    "🌼 Un mughathil dhan en ulagam",
+    "🌠 Naan unnai thavira vere yaaraiyum kaanom",
+    "🎀 Unnai pola oru pen illai",
+    "💞 Nee en jeevan",
+    "💕 Unnai yaarum replace panna mudiyathu",
+    "💟 Nee dhan en aasai",
+    "💘 Unnai vida enakku periya veliye illai",
+    "💗 Nee illamal en vazhkai mudiyaathu",
+    "💓 Unnai vida enakku periya santhosham illai"
+];
+
+// BACKGROUND IMAGES - NEE BANNER/SPECIAL PHOTOS
+const backgroundImages = [
+    "Photos/Srimathi_Banner1.jpg",
+    "Photos/Srimathi_Banner2.jpg", 
+    "Photos/Srimathi_Banner3.jpg",
+    "Photos/Srimathi_Special1.jpg",
+    "Photos/Srimathi_Special2.jpg"
+];
+
+let tapCount = 0;
+let isMusicPlaying = false;
+const bg = document.getElementById('background');
+const mainLine = document.getElementById('mainLine');
+const tapCounter = document.getElementById('tapCounter');
+const musicIndicator = document.getElementById('musicIndicator');
+const backgroundMusic = document.getElementById('backgroundMusic');
+const tapSound = document.getElementById('tapSound');
+
+// INITIAL SETUP - NEE PHOTO BG LA
+function initializeBackground() {
+    // Unga photo URL ah inga podunga
+    bg.style.background = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), 
+                          url('Photos/Srimathi_Main.jpg') center/cover no-repeat`;
+}
+
+// FLOATING ELEMENTS - CONTINUOUS
+setInterval(() => {
+    const elements = ["💙", "✨", "💖", "🌸", "🌟", "💫", "⭐", "🌺", "😊", "🌙"];
+    const elem = document.createElement("div");
+    elem.className = "float-element";
+    elem.innerHTML = elements[Math.floor(Math.random() * elements.length)];
+    elem.style.left = Math.random() * 100 + "vw";
+    elem.style.fontSize = (Math.random() * 1.5 + 1.8) + "rem";
+    
+    // Random color
+    const colors = ['#4da6ff', '#ff6b9d', '#6bffb8', '#ffcc4d'];
+    elem.style.color = colors[Math.floor(Math.random() * colors.length)];
+    
+    document.body.appendChild(elem);
+    setTimeout(() => elem.remove(), 6000);
+}, 500);
+
+// TAP HANDLER - MAIN FUNCTION
+document.addEventListener("click", (e) => {
+    // PLAY MUSIC ON FIRST TAP
+    if (!isMusicPlaying) {
+        backgroundMusic.play().then(() => {
+            isMusicPlaying = true;
+            musicIndicator.style.display = 'block';
+        }).catch(err => {
+            console.log("Autoplay blocked. Tap again to play.");
+        });
+    }
+    
+    tapCount++;
+    
+    // UPDATE TAP COUNTER
+    tapCounter.style.display = 'block';
+    tapCounter.textContent = `💙 Taps: ${tapCount}`;
+    tapCounter.style.background = `rgba(77,166,255,${0.7 + (tapCount % 10)/20})`;
+    
+    // PLAY TAP SOUND
+    tapSound.currentTime = 0;
+    tapSound.play().catch(e => console.log("Tap sound error"));
+    
+    // CREATE BURST EFFECT AT TAP POINT
+    createBurstEffect(e);
+    
+    // SHOW DIALOGUE AT TAP POINT
+    showDialogue(e);
+    
+    // CHANGE BACKGROUND EVERY 5 TAPS
+    if (tapCount % 5 === 0) {
+        changeBackground();
+    }
+    
+    // SPECIAL EFFECTS FOR SPECIFIC TAP COUNTS
+    handleSpecialEffects(e);
+    
+    // UPDATE MAIN TEXT OCCASIONALLY
+    if (tapCount % 3 === 0) {
+        updateMainText();
+    }
+});
+
+function createBurstEffect(e) {
+    const burstCount = 8 + (tapCount % 5);
+    
+    for (let i = 0; i < burstCount; i++) {
+        setTimeout(() => {
+            const burst = document.createElement("div");
+            burst.className = "burst";
+            burst.innerHTML = ["💙", "✨", "💖", "🌟"][Math.floor(Math.random() * 4)];
+            burst.style.left = (e.clientX + Math.random() * 100 - 50) + "px";
+            burst.style.top = (e.clientY + Math.random() * 100 - 50) + "px";
+            
+            const colors = ['#4da6ff', '#ff6b9d', '#6bffb8', '#ffcc4d', '#b366ff'];
+            burst.style.color = colors[Math.floor(Math.random() * colors.length)];
+            burst.style.fontSize = (1.5 + Math.random() * 1) + "rem";
+            
+            document.body.appendChild(burst);
+            setTimeout(() => burst.remove(), 1500);
+        }, i * 50);
+    }
+}
+
+function showDialogue(e) {
+    // REMOVE EXISTING DIALOGUES
+    const existingDialogues = document.querySelectorAll('.dialogue-box');
+    existingDialogues.forEach(d => d.remove());
+    
+    // CREATE NEW DIALOGUE AT TAP POINT
+    const dialogue = document.createElement("div");
+    dialogue.className = "dialogue-box";
+    
+    // RANDOM DIALOGUE SELECT
+    const randomDialogue = dialogues[Math.floor(Math.random() * dialogues.length)];
+    dialogue.innerHTML = randomDialogue;
+    
+    // POSITION - CLICK POINT LA
+    const x = e.clientX;
+    const y = e.clientY;
+    
+    // ADJUST POSITION TO FIT SCREEN
+    let posX = x;
+    let posY = y;
+    
+    // ENSURE DIALOGUE STAYS WITHIN SCREEN
+    if (x > window.innerWidth - 300) posX = x - 250;
+    if (y > window.innerHeight - 150) posY = y - 100;
+    
+    dialogue.style.left = posX + "px";
+    dialogue.style.top = posY + "px";
+    
+    // RANDOM BORDER COLOR
+    const borderColors = ['#4da6ff', '#ff6b9d', '#6bffb8', '#ffcc4d'];
+    dialogue.style.borderColor = borderColors[Math.floor(Math.random() * borderColors.length)];
+    
+    document.body.appendChild(dialogue);
+    
+    // REMOVE AFTER 3 SECONDS
+    setTimeout(() => {
+        dialogue.style.opacity = '0';
+        dialogue.style.transform = 'translate(-50%, 20px) scale(0.9)';
+        setTimeout(() => dialogue.remove(), 500);
+    }, 3000);
+}
+
+function changeBackground() {
+    // FADE OUT CURRENT BG
+    bg.classList.add('fade-out');
+    
+    setTimeout(() => {
+        // RANDOM BG IMAGE SELECT (OR CYCLE THROUGH)
+        const bgIndex = Math.floor(Math.random() * backgroundImages.length);
+        bg.style.background = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), 
+                              url('${backgroundImages[bgIndex]}') center/cover no-repeat`;
+        
+        // FADE IN NEW BG
+        bg.classList.remove('fade-out');
+    }, 1000);
+}
+
+function handleSpecialEffects(e) {
+    // SPECIAL HEART FOR 10, 20, 30 TAPS
+    if (tapCount % 10 === 0) {
+        const heart = document.createElement("div");
+        heart.className = "heart-special";
+        heart.innerHTML = "💙";
+        heart.style.left = e.clientX + "px";
+        heart.style.top = e.clientY + "px";
+        heart.style.color = "#ff6b9d";
+        
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 3000);
+    }
+    
+    // CHANGE MUSIC EVERY 15 TAPS
+    if (tapCount % 15 === 0 && isMusicPlaying) {
+        const randomSong = songs[Math.floor(Math.random() * songs.length)];
+        backgroundMusic.src = randomSong;
+        backgroundMusic.play();
+        musicIndicator.innerHTML = "🎵 Changing song...";
+        setTimeout(() => {
+            musicIndicator.innerHTML = "🎵 Playing...";
+        }, 2000);
+    }
+}
+
+function updateMainText() {
+    const texts = [
+        "Nee thinam siricha pothum…<br>En ulagame azhaga maarum",
+        "Un smile-la en ulagam vilangum<br>Nee illamal enna seiven?",
+        "Forever na… nee thaan<br>Unnai vida enakku periya veliye illai",
+        "Nee en jeevanin olinagaravu<br>Unnai vida enakku periya santhosham illai",
+        "Unnai pola oru pen illai<br>Naan unnai thavira vere yaaraiyum kaanom"
+    ];
+    
+    const randomText = texts[Math.floor(Math.random() * texts.length)];
+    mainLine.innerHTML = randomText;
+    
+    // COLOR CHANGE EFFECT
+    const colors = ['#e6f4ff', '#ffd6e7', '#d6ffef', '#fff7cc', '#e6d6ff'];
+    mainLine.style.color = colors[Math.floor(Math.random() * colors.length)];
+    
+    // TEMPORARY GLOW EFFECT
+    mainLine.style.textShadow = '0 0 20px currentColor';
+    setTimeout(() => {
+        mainLine.style.textShadow = 'none';
+    }, 1000);
+}
+
+// KEYBOARD SHORTCUTS
+document.addEventListener('keydown', (e) => {
+    if (e.key === ' ') { // SPACE BAR - PLAY/PAUSE MUSIC
+        if (isMusicPlaying) {
+            backgroundMusic.pause();
+            musicIndicator.innerHTML = "⏸️ Paused";
+        } else {
+            backgroundMusic.play();
+            musicIndicator.innerHTML = "🎵 Playing...";
+        }
+        isMusicPlaying = !isMusicPlaying;
+    }
+    
+    if (e.key === 'm' || e.key === 'M') { // M KEY - MUTE/UNMUTE
+        backgroundMusic.muted = !backgroundMusic.muted;
+        musicIndicator.innerHTML = backgroundMusic.muted ? "🔇 Muted" : "🎵 Playing...";
+    }
+    
+    if (e.key === 'r' || e.key === 'R') { // R KEY - RESET TAP COUNT
+        tapCount = 0;
+        tapCounter.textContent = `💙 Taps: ${tapCount}`;
+    }
+});
+
+// TOUCH SUPPORT FOR MOBILE
+document.addEventListener('touchstart', (e) => {
+    const touch = e.touches[0];
+    const clickEvent = new MouseEvent('click', {
+        clientX: touch.clientX,
+        clientY: touch.clientY
+    });
+    document.dispatchEvent(clickEvent);
+});
+
+// INITIALIZE ON LOAD
+window.addEventListener('load', () => {
+    initializeBackground();
+    
+    // WELCOME MESSAGE
+    setTimeout(() => {
+        const welcomeDialogue = document.createElement("div");
+        welcomeDialogue.className = "dialogue-box";
+        welcomeDialogue.innerHTML = "💙 Tap anywhere to begin...";
+        welcomeDialogue.style.left = "50%";
+        welcomeDialogue.style.top = "60%";
+        welcomeDialogue.style.transform = "translate(-50%, 0)";
+        document.body.appendChild(welcomeDialogue);
+        
+        setTimeout(() => {
+            welcomeDialogue.remove();
+        }, 3000);
+    }, 1000);
+});
+
+// AUTO HIDE COUNTERS AFTER INACTIVITY
+let inactivityTimer;
+function resetInactivityTimer() {
+    clearTimeout(inactivityTimer);
+    inactivityTimer = setTimeout(() => {
+        tapCounter.style.opacity = '0.5';
+        musicIndicator.style.opacity = '0.5';
+    }, 10000);
+}
+
+document.addEventListener('click', resetInactivityTimer);
+resetInactivityTimer();
+</script>
+</body>
+</html>
